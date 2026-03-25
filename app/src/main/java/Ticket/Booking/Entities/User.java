@@ -22,7 +22,7 @@ public class User {
     public String getName() {
         return name;
     }
-    public String getPassword(){
+    public static String getPassword(){
         return Password;
     }
 
@@ -37,8 +37,8 @@ public class User {
         return TicketBooked;
     }
     public void printTickets(){
-        for (int i = 0; i<TicketsBooked.size(); i++){
-            System.out.println(TicketsBooked.get(i).getTicketInfo());
+        for (int i = 0; i<TicketBooked.size(); i++){
+            System.out.println(TicketBooked.get(i).getTicketInfo());
         }
     }
     public void setName(String name){

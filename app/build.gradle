@@ -10,7 +10,7 @@ dependencies {
     implementation 'org.apache.commons:commons-text'
     implementation project(':utilities')
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.12.6'
-
+    implementation 'org.mindrot:jbcrypt:0.4'
 }
 
 application {

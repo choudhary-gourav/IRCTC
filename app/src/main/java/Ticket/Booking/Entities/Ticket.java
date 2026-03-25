@@ -18,7 +18,7 @@ public class Ticket {
         this.train=train;
     }
     public Ticket(){}
-    public String getTrainInfo(){
+    public String getTicketInfo(){
         return String.format("Ticket ID: %s belongs to User %s from %s to %s on %s",ticketId, UserId, source, destination, dateoftravel);
     }
 
