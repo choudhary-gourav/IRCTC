@@ -3,6 +3,11 @@
  */
 package Ticket.Booking;
 
+import Ticket.Booking.Entities.Ticket;
+import Ticket.Booking.Entities.Train;
+import Ticket.Booking.Entities.User;
+import Ticket.Booking.Services.UserBookingService;
+import Ticket.Booking.Util.UserServiceUtil;
 import org.example.list.LinkedList;
 
 import static org.example.utilities.StringUtils.join;
@@ -11,11 +16,124 @@ import static Ticket.Booking.MessageUtils.getMessage;
 
 import org.apache.commons.text.WordUtils;
 
+import javax.imageio.IIOException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+import java.util.UUID;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.*;
+
 public class App {
     public static void main(String[] args) {
-        LinkedList tokens;
-        tokens = split(getMessage());
-        String result = join(tokens);
-        System.out.println(WordUtils.capitalize(result));
+        System.out.println("Running Train Booking System");
+        Scanner scanner = new Scanner(System.in);
+        int option = 0;
+        UserBookingService userbookingservice;
+        try {
+            userbookingservice = new UserBookingService();
+        } catch (IOException ex) {
+            ex.printStackTrace();
+            return;
+        }
+        while (option != 7) {
+            System.out.println("Choose Option");
+            System.out.println("1.Sign Up");
+            System.out.println("2. Login");
+            System.out.println("3. Fetch Booking");
+            System.out.println("4. Search Train");
+            System.out.println("5. Book a Seat");
+            System.out.println("6. Cancel my Ticket");
+            System.out.println("7. Exit the app");
+            option = scanner.nextInt();
+            Train trainSelectedForBooking = new Train();
+            switch (option) {
+                case 1:
+                    System.out.println("Enter the user name to signup");
+                    String nametosignup = scanner.next();
+                    System.out.println("Enter the password");
+                    String passwordtosignup = scanner.next();
+                    User usertosignup = new User(nametosignup, passwordtosignup, UserServiceUtil.HashPassword(passwordtosignup),new ArrayList<>(), UUID.randomUUID().toString());
+                    userbookingservice.signUp(usertosignup);
+                    break;
+                case 2:
+                    System.out.println("Enter the name to Login");
+                    String nametologin = scanner.next();
+                    System.out.println("Enter the password");
+                    String passwordtologin = scanner.next();
+                    User usertologin = new User(nametologin, passwordtologin, UserServiceUtil.HashPassword(passwordtologin),new ArrayList<>(),UUID.randomUUID().toString());
+                    try{
+                        userbookingservice = new UserBookingService(usertologin);
+                    }catch (IOException ex){
+                        return;
+                    }
+                    break;
+                case 3:
+                    System.out.println("Fetching Your Booking");
+                    userbookingservice.fetchBooking();
+                    break;
+                case 4:
+                    System.out.println("Enter Your Source station");
+                    String source = scanner.next();
+                    System.out.println("Enter Your destination");
+                    String destination = scanner.next();
+                    List <Train> trains = userbookingservice.getTrain(source, destination);
+                    int index = 1;
+                    for (Train t: trains){
+                        System.out.println(index+" Train id : "+t.getTrainId());
+                        for (Map.Entry<String, String> entry: t.getStationsTimes().entrySet()){
+                            System.out.println("station "+entry.getKey()+" time: "+entry.getValue());
+                        }
+                    }
+                    System.out.println("Select a train by typing 1,2,3...");
+                    trainSelectedForBooking = trains.get(scanner.nextInt());
+                    break;
+                case 5:
+                    System.out.println("Select a seat out of these seats");
+                    List<List<Integer>> seats = userbookingservice.fetchSeats(trainSelectedForBooking);
+                    for (List<Integer> row: seats){
+                        for (Integer val: row){
+                            System.out.print(val+" ");
+                        }
+                        System.out.println();
+                    }
+                    System.out.println("Select the seat by typing the row and column");
+                    System.out.println("Enter the row");
+                    int row = scanner.nextInt();
+                    System.out.println("Enter the column");
+                    int col = scanner.nextInt();
+                    System.out.println("Booking your seat....");
+                    Boolean booked = userbookingservice.bookTrainSeat(trainSelectedForBooking, row, col);
+                    if(booked.equals(Boolean.TRUE)){
+                        System.out.println("Booked! Enjoy your journey");
+                    }else{
+                        System.out.println("Can't book this seat");
+                    }
+                    break;
+                case 6:
+                    System.out.println("Enter the ticketId to cancel");
+                    String ticketId = scanner.next();
+
+                    Boolean cancelled = userbookingservice.cancelTicket(ticketId);
+
+                    if (cancelled) {
+                        System.out.println("Ticket cancelled successfully");
+                    } else {
+                        System.out.println("Cancellation failed");
+                    }
+                    break;
+                case 7:
+                    System.out.println("Exiting the app... धन्यवाद 🙏");
+                    break;
+
+                default:
+                    break;
+
+
+            }
+        }
     }
 }
+

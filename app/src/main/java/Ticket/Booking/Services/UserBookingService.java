@@ -1,5 +1,6 @@
 package Ticket.Booking.Services;
 
+import Ticket.Booking.Entities.Train;
 import Ticket.Booking.Entities.User;
 import Ticket.Booking.Util.UserServiceUtil;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -7,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
@@ -20,16 +22,22 @@ public class UserBookingService {
 
     public static final String USERS_PATH = "C:\\Users\\Acer\\Desktop\\IRCTC\\app\\src\\main\\java\\Ticket\\Booking\\LocalDB\\User.json";
 
-    public UserBookingService(User user1) throws IOException {
-        this.user = user1;
-        File user = new File(USERS_PATH);
-        userList = objectMapper.readValue(user, new TypeReference<List<User>>() {
-        });
+    public UserBookingService(User user) throws IOException{
+        this.user=user;
+        loaduserfromthelist();
+    };
+
+    public UserBookingService() throws IOException {
+      loaduserfromthelist();
+    }
+    private void loaduserfromthelist() throws IOException{
+        File file = new File(USERS_PATH);
+        userList = objectMapper.readValue(file, new TypeReference<List<User>>() {});
     }
 
     public boolean loginUser() {
         Optional<User> foundUser = userList.stream().filter(user1 -> {
-            return user1.getName().equals(user.getName()) && UserServiceUtil.checkPassword(User.getPassword(), user1.getHashPassword());
+            return user1.getName().equals(user.getName()) && UserServiceUtil.checkPassword(user.getPassword(), user1.getHashPassword());
         }).findFirst();
         return foundUser.isPresent();
     }
@@ -52,17 +60,13 @@ public class UserBookingService {
 
     public void fetchBooking() {
         Optional<User>userFetched = userList.stream().filter(user1 -> {
-            return user1.getName().equals(user.getName()) && UserServiceUtil.checkPassword(User.getPassword(),user1.getHashPassword())
+            return user1.getName().equals(user.getName()) && UserServiceUtil.checkPassword(user.getPassword(),user1.getHashPassword());
         }).findFirst();
-        if(userFetched.isPresent()){
-            userFetched.get().printTickets();
-        }
+        userFetched.ifPresent(User::printTickets);
     }
 
     public Boolean cancelTicket(String ticketId) {
-        Scanner s = new Scanner(System.in);
-        System.out.println("Enter the ticketId to cancel");
-        ticketId = s.next();
+
 
         if(ticketId == null || ticketId.isEmpty()){
             System.out.println("Ticket ID cannot be null of empty");
@@ -80,5 +84,37 @@ public class UserBookingService {
             return false;
         }
 
+    }
+    public List<Train> getTrain(String source ,String destinatin){
+        try{
+            TrainService trainService = new TrainService();
+            return trainService.seachTrains(source, destinatin);
+
+        } catch (IOException e) {
+            return new ArrayList<>();
+        }
+    }
+    public List<List<Integer>> fetchSeats(Train train){
+        return train.getSeats();
+    }
+    public Boolean bookTrainSeat(Train train, int row, int seat) {
+        try{
+            TrainService trainService = new TrainService();
+            List<List<Integer>> seats = train.getSeats();
+            if (row >= 0 && row < seats.size() && seat >= 0 && seat < seats.get(row).size()) {
+                if (seats.get(row).get(seat) == 0) {
+                    seats.get(row).set(seat, 1);
+                    train.setSeats(seats);
+                    trainService.addTrain(train);
+                    return true; // Booking successful
+                } else {
+                    return false; // Seat is already booked
+                }
+            } else {
+                return false; // Invalid row or seat index
+            }
+        }catch (IOException ex){
+            return Boolean.FALSE;
+        }
     }
 }

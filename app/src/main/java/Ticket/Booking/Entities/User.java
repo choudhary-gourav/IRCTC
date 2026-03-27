@@ -1,5 +1,8 @@
 package Ticket.Booking.Entities;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+@JsonIgnoreProperties(ignoreUnknown = true)
+
 
 public class User {
     private String name;
@@ -8,7 +11,8 @@ public class User {
     private String UserId;
     private List<Ticket> TicketBooked;
 
-    public User(String name, String Password, String HashPassword, String UserId, List<Ticket> TicketBooked) {
+
+    public User(String name, String Password, String HashPassword, List<Ticket> TicketBooked, String UserId) {
         this.name = name;
         this.Password = Password;
         this.HashPassword = HashPassword;
@@ -22,7 +26,7 @@ public class User {
     public String getName() {
         return name;
     }
-    public static String getPassword(){
+    public String getPassword(){
         return Password;
     }
 
